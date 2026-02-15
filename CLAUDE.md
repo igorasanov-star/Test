@@ -1,0 +1,60 @@
+# CLAUDE.md
+
+This file provides guidance for AI assistants working with this repository.
+
+## Repository Overview
+
+This is a newly initialized repository (`Test`). It does not yet contain application source code, build configuration, or dependencies.
+
+## Repository Structure
+
+```
+.
+├── CLAUDE.md          # AI assistant guidance (this file)
+└── .git/              # Git version control
+```
+
+## Development Setup
+
+No build tools, package managers, or dependencies are configured yet. When the project is initialized, update this section with:
+
+- Language and runtime versions
+- Package manager and install commands
+- Environment variable requirements
+- Setup steps for new contributors
+
+## Build and Run
+
+No build system is configured. Update this section when a build pipeline is added.
+
+## Testing
+
+No test framework is configured. Update this section when tests are added, including:
+
+- Test runner command
+- How to run a single test
+- Test file naming conventions
+- Coverage requirements
+
+## Linting and Formatting
+
+No linters or formatters are configured. Update this section when they are added.
+
+## Code Conventions
+
+Establish and document conventions here as the codebase grows:
+
+- Naming conventions (files, variables, functions, classes)
+- Directory organization patterns
+- Error handling approach
+- Logging practices
+
+## Git Workflow
+
+- **Remote:** origin points to `igorasanov-star/Test`
+- Use descriptive commit messages that explain *why*, not just *what*
+- Keep commits focused on a single logical change
+
+## Key Files to Update
+
+When adding new features or making structural changes, keep this `CLAUDE.md` file up to date so AI assistants have accurate context about the project.

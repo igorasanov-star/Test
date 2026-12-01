@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>p5.brush — stormy ocean in watercolor</title>
+  <script src="https://cdn.jsdelivr.net/npm/p5@2.1.2/lib/p5.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/p5.brush@2.2.3/dist/p5.brush.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #1a1a1a; display: flex; justify-content: center; align-items: center; height: 100vh; }
+    canvas { display: block; max-width: 100vw; max-height: 100vh; object-fit: contain; }
+  </style>
+</head>
+<body>
+<script>
+const W = 1000, H = 750;
+const HORIZON = 300;
+
+const SKY = ["#2f3540", "#3d4553", "#4b5260", "#596070", "#272b33"];
+const STORM = ["#1e2430", "#343b4a", "#5b6474"];
+const SEA = ["#1d3a44", "#24485a", "#2c5566", "#173039", "#3a6670", "#10242b"];
+const FOAM = "#e9ece8";
+
+function setup() {
+  createCanvas(W, H, WEBGL);
+  brush.load();
+  translate(-width / 2, -height / 2);
+  background(236, 232, 224); // cool cream paper
+  randomSeed(7);
+  noiseSeed(7);
+
+  drawSky();
+  drawLightning();
+  drawRain();
+  drawSea();
+  drawBigWave();
+  drawSpray();
+}
+
+// ---------- sky ----------
+function drawSky() {
+  brush.noStroke();
+
+  // base wash
+  for (let p = 0; p < 2; p++) {
+    brush.fill(p ? "#4e5563" : "#7a808b", 200);
+    brush.fillBleed(0.25, "out");
+    brush.fillTexture(0.6, 0.4);
+    brush.rect(-20, -20, W + 40, HORIZON + 30 - p * 90);
+  }
+
+  // heavy clouds, darker toward the top
+  for (let i = 0; i < 14; i++) {
+    const x = random(-60, W + 60);
+    const y = random(-40, HORIZON - 60) * pow(random(), 0.6);
+    const r = random(90, 210);
+    const c = i < 9 ? random(SKY) : random(STORM);
+    brush.fill(c, random(150, 230));
+    brush.fillBleed(random(0.3, 0.6), "out");
+    brush.fillTexture(0.55, 0.5);
+    brush.circle(x, y, r, true);
+  }
+
+  // a pale break in the clouds near the horizon
+  brush.fill("#d4d8d4", 200);
+  brush.fillBleed(0.5, "out");
+  brush.fillTexture(0.4, 0.2);
+  brush.beginShape(0.8);
+  brush.vertex(520, HORIZON - 40);
+  brush.vertex(700, HORIZON - 70);
+  brush.vertex(880, HORIZON - 45);
+  brush.vertex(820, HORIZON - 15);
+  brush.vertex(600, HORIZON - 10);
+  brush.endShape(true);
+  brush.noFill();
+
+  // charcoal texture in the cloud bellies
+  // heavy storm cell over the right side
+  brush.fill("#353b48", 200);
+  brush.fillBleed(0.5, "out");
+  brush.fillTexture(0.6, 0.5);
+  brush.beginShape(0.8);
+  brush.vertex(620, -30);
+  brush.vertex(W + 30, -30);
+  brush.vertex(W + 30, 190);
+  brush.vertex(880, 230);
+  brush.vertex(760, 150);
+  brush.vertex(650, 90);
+  brush.endShape(true);
+  brush.noFill();
+}
+
+// ---------- lightning ----------
+function drawLightning() {
+  let x = 300, y = 40;
+  const pts = [[x, y, 1.2]];
+  while (y < HORIZON - 10) {
+    x += random(-28, 22);
+    y += random(18, 38);
+    pts.push([x, min(y, HORIZON - 5), random(0.6, 1.2)]);
+  }
+  brush.set("2H", "#f4f1e6", 2.2);
+  brush.spline(pts, 0.1);
+  brush.set("pen", "#fffdf4", 0.8);
+  brush.spline(pts, 0.1);
+  // glow
+  brush.noStroke();
+  brush.fill("#e8e4cf", 90);
+  brush.fillBleed(0.7, "out");
+  brush.circle(pts[0][0] + 10, 70, 90);
+  brush.noFill();
+}
+
+// ---------- rain ----------
+function drawRain() {
+  brush.set("2H", "#9aa1ab", 0.5);
+  const ang = radians(72);
+  for (let i = 0; i < 220; i++) {
+    const x = random(-100, W);
+    const y = random(0, HORIZON + 40);
+    const len = random(25, 70);
+    brush.line(x, y, x + cos(ang) * len * 0.4, y + sin(ang) * len);
+  }
+  // denser rain curtain on the left
+  brush.set("2H", "#8a919c", 0.5);
+  for (let i = 0; i < 90; i++) {
+    const x = random(40, 260);
+    const y = random(60, HORIZON);
+    brush.line(x, y, x + 12, y + random(30, 60));
+  }
+}
+
+// ---------- sea ----------
+function waveEdge(y0, amp, freq, phase) {
+  const pts = [];
+  for (let x = -40; x <= W + 40; x += 40) {
+    const n = noise(x * 0.004 + phase, y0 * 0.01);
+    pts.push([x, y0 - amp * (sin(x * freq + phase) * 0.5 + n)]);
+  }
+  return pts;
+}
+
+function drawSea() {
+  // horizon band
+  brush.noStroke();
+  brush.fill("#2a3a42", 230);
+  brush.fillBleed(0.15, "out");
+  brush.fillTexture(0.5, 0.4);
+  brush.rect(-20, HORIZON - 6, W + 40, H - HORIZON + 30);
+
+  // swell bands, back to front, getting taller
+  const bands = 9;
+  for (let i = 0; i < bands; i++) {
+    const t = i / (bands - 1);
+    const y0 = lerp(HORIZON + 10, H - 40, pow(t, 1.3));
+    const amp = lerp(6, 70, t);
+    const edge = waveEdge(y0, amp, lerp(0.03, 0.009, t), i * 1.7);
+    const poly = edge.concat([[W + 40, H + 40], [-40, H + 40]]);
+
+    brush.fill(SEA[i % SEA.length], lerp(170, 230, t));
+    brush.fillBleed(random(0.1, 0.3), "out");
+    brush.fillTexture(0.6, 0.6);
+    brush.polygon(poly);
+    brush.noFill();
+
+    // foam caps along the crest
+    brush.noField();
+    for (let k = 1; k < edge.length - 1; k++) {
+      if (random() < lerp(0.25, 0.55, t)) {
+        const [x, y] = edge[k];
+        const len = random(20, 60) * (0.5 + t);
+        brush.set(random(["cpencil", "2H"]), FOAM, lerp(0.6, 1.6, t));
+        brush.spline([[x - len / 2, y + random(-3, 3)], [x, y - random(2, 8) * (0.5 + t)], [x + len / 2, y + random(2, 6)]], 0.6);
+      }
+    }
+  }
+
+  // dark troughs: charcoal strokes following the waves field
+  brush.field("waves");
+  for (let i = 0; i < 70; i++) {
+    const y = random(HORIZON + 20, H);
+    const t = (y - HORIZON) / (H - HORIZON);
+    brush.set("cpencil", random(["#0f2028", "#132a33"]), lerp(0.3, 0.8, t));
+    brush.flowLine(random(-50, W), y, random(30, 100) * (0.4 + t), 0);
+  }
+  // pale streaks of wind-blown spume
+  brush.set("cpencil", "#dfe5e3", 0.7);
+  for (let i = 0; i < 60; i++) {
+    const y = random(HORIZON + 30, H);
+    brush.flowLine(random(W), y, random(30, 110), 0);
+  }
+  brush.noField();
+}
+
+// ---------- foreground breaking wave ----------
+function drawBigWave() {
+  brush.noStroke();
+
+  // wave body
+  brush.fill("#132f38", 240);
+  brush.fillBleed(0.2, "out");
+  brush.fillTexture(0.7, 0.7);
+  brush.beginShape(0.7);
+  brush.vertex(380, H + 20);
+  brush.vertex(470, 560);
+  brush.vertex(600, 470);
+  brush.vertex(740, 430);
+  brush.vertex(850, 445);
+  brush.vertex(900, 490);
+  brush.vertex(870, 530);
+  brush.vertex(930, 600);
+  brush.vertex(W + 40, 650);
+  brush.vertex(W + 40, H + 20);
+  brush.endShape(true);
+
+  // translucent green in the face of the wave
+  brush.fill("#4f8a7f", 170);
+  brush.fillBleed(0.45, "out");
+  brush.fillTexture(0.5, 0.3);
+  brush.beginShape(0.8);
+  brush.vertex(640, 520);
+  brush.vertex(760, 470);
+  brush.vertex(850, 480);
+  brush.vertex(860, 560);
+  brush.vertex(740, 610);
+  brush.endShape(true);
+
+  // shadow under the lip
+  brush.fill("#0b1a20", 220);
+  brush.fillBleed(0.3, "out");
+  brush.beginShape(0.8);
+  brush.vertex(820, 470);
+  brush.vertex(895, 495);
+  brush.vertex(870, 540);
+  brush.vertex(830, 520);
+  brush.endShape(true);
+
+  // foam lip
+  brush.fill(FOAM, 240);
+  brush.fillBleed(0.5, "out");
+  brush.fillTexture(0.3, 0.6);
+  brush.beginShape(0.7);
+  brush.vertex(600, 470);
+  brush.vertex(720, 418);
+  brush.vertex(840, 425);
+  brush.vertex(915, 470);
+  brush.vertex(900, 505);
+  brush.vertex(860, 470);
+  brush.vertex(760, 450);
+  brush.vertex(650, 480);
+  brush.endShape(true);
+
+  brush.noFill();
+
+  // pencil contour lines on the wave face
+  brush.set("pen", "#f3f4ef", 1.1);
+  brush.spline([[610, 468], [720, 420], [840, 428], [912, 472]], 0.7);
+}
+
+// ---------- spray ----------
+function drawSpray() {
+  brush.set("spray", "#f1f3ef", 0.9);
+  for (let i = 0; i < 26; i++) {
+    const x = random(640, 930);
+    const y = random(400, 440);
+    brush.line(x, y, x + random(4, 16), y - random(6, 22));
+  }
+  brush.set("spray", "#eef1ee", 0.9);
+  for (let i = 0; i < 30; i++) {
+    const x = random(W);
+    const y = random(HORIZON + 40, H - 80);
+    brush.line(x, y, x + random(10, 40), y - random(5, 20));
+  }
+}
+</script>
+</body>
+</html>

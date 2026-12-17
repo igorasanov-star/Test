@@ -21,7 +21,7 @@ This is a newly initialized repository (`Test`). It does not yet contain applica
 
 ## Design tooling
 
-[Impeccable](https://github.com/pbakaus/impeccable) (v0.1.51) is installed at project scope for Claude Code, copied from the upstream repo's `.claude/` folder. Use `/impeccable <command> <target>` (e.g. `/impeccable critique the hero`); run `/impeccable init` once there is UI code, to write `PRODUCT.md`. Hooks in `.claude/settings.json` run the detector after Edit/Write and on Stop. The launcher downloads a checksum-verified engine binary from GitHub releases into `~/.impeccable/` on first run. To update, copy a newer `.claude/` from upstream or run `npx impeccable install --providers=claude --project` (needs access to impeccable.style).
+[Impeccable](https://github.com/pbakaus/impeccable) (v4.13.16, engine 0.1.51) is installed at project scope for Claude Code, copied from the upstream repo's `.claude/` folder. Use `/impeccable <command> <target>` (e.g. `/impeccable critique the hero`); run `/impeccable init` once there is UI code, to write `PRODUCT.md`. Hooks in `.claude/settings.json` run the detector after Edit/Write and on Stop. The launcher downloads a checksum-verified engine binary from GitHub releases into `~/.impeccable/` on first run. To update, copy a newer `.claude/` from upstream or run `npx impeccable install --providers=claude --project` (needs access to impeccable.style).
 
 ## Development Setup
 

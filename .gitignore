@@ -1,0 +1,7 @@
+# Impeccable runtime state (generated config and context files stay tracked)
+**/.impeccable/hook.cache.json
+**/.impeccable/hook.pending.json
+.impeccable/live/
+.impeccable/history/
+.impeccable/config.local.json
+.impeccable/provider-smoke/
